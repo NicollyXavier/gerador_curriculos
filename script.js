@@ -703,135 +703,150 @@ let expCount = 0;
 
         // Gera arquivo .docx usando a biblioteca docx. Se não disponível, faz fallback gerando um .doc via HTML blob.
         async function generateWord() {
-            try {
-                if (!window.docx) throw new Error('docx library not loaded');
-                const { Document, Packer, Paragraph, TextRun } = window.docx;
+    const nome = document.getElementById('nome').value;
+    const titulo = document.getElementById('titulo').value;
+    const email = document.getElementById('email').value;
+    const telefone = document.getElementById('telefone').value;
+    const cidade = document.getElementById('cidade').value;
+    const linkedin = document.getElementById('linkedin').value;
+    const resumo = document.getElementById('resumo').value;
+    const habilidades = document.getElementById('habilidades').value;
+    const idiomas = document.getElementById('idiomas').value;
 
-                const nome = document.getElementById('nome').value || '';
-                const titulo = document.getElementById('titulo').value || '';
-                const email = document.getElementById('email').value || '';
-                const telefone = document.getElementById('telefone').value || '';
-                const cidade = document.getElementById('cidade').value || '';
-                const linkedin = document.getElementById('linkedin').value || '';
-                const resumo = document.getElementById('resumo').value || '';
-                const habilidades = document.getElementById('habilidades').value || '';
-                const idiomas = document.getElementById('idiomas').value || '';
+    const [r, g, b] = selectedColor;
+    const corHex = '#' + [r, g, b].map(x => {
+        const hex = x.toString(16);
+        return hex.length === 1 ? '0' + hex : hex;
+    }).join('');
 
-                const doc = new Document({ sections: [] });
-                const children = [];
+    let experienciasHTML = '';
+    const experiencias = document.querySelectorAll('[name="exp_cargo[]"]');
+    experiencias.forEach((exp, i) => {
+        const cargo = exp.value;
+        if (!cargo) return;
+        
+        const empresa = document.querySelectorAll('[name="exp_empresa[]"]')[i].value;
+        const inicio = document.querySelectorAll('[name="exp_inicio[]"]')[i].value;
+        const fim = document.querySelectorAll('[name="exp_fim[]"]')[i].value;
+        const desc = document.querySelectorAll('[name="exp_desc[]"]')[i].value;
+        
+        experienciasHTML += `
+            <div style="margin-bottom: 15px;">
+                <p style="margin: 0; font-size: 14pt; font-weight: bold; color: #2c3e50;">${cargo}</p>
+                <p style="margin: 0; font-size: 11pt; font-style: italic; color: #7f8c8d;">${empresa} | ${inicio} - ${fim}</p>
+                ${desc ? `<p style="margin: 5px 0 0 0; font-size: 11pt; line-height: 1.6;">${desc.replace(/\n/g, '<br>')}</p>` : ''}
+            </div>
+        `;
+    });
 
-                if (nome) children.push(new Paragraph({ children: [new TextRun({ text: nome, bold: true, size: 48 })] }));
-                if (titulo) children.push(new Paragraph({ children: [new TextRun({ text: titulo, italics: true, size: 24 })] }));
+    let formacoesHTML = '';
+    const formacoes = document.querySelectorAll('[name="form_curso[]"]');
+    formacoes.forEach((form, i) => {
+        const curso = form.value;
+        if (!curso) return;
+        
+        const instituicao = document.querySelectorAll('[name="form_instituicao[]"]')[i].value;
+        const inicio = document.querySelectorAll('[name="form_inicio[]"]')[i].value;
+        const fim = document.querySelectorAll('[name="form_fim[]"]')[i].value;
+        
+        formacoesHTML += `
+            <div style="margin-bottom: 15px;">
+                <p style="margin: 0; font-size: 14pt; font-weight: bold; color: #2c3e50;">${curso}</p>
+                <p style="margin: 0; font-size: 11pt; font-style: italic; color: #7f8c8d;">${instituicao} | ${inicio} - ${fim}</p>
+            </div>
+        `;
+    });
 
-                const contact = [email, telefone, cidade, linkedin].filter(Boolean).join(' • ');
-                if (contact) children.push(new Paragraph({ children: [new TextRun({ text: contact, size: 20 })] }));
-
-                if (resumo) {
-                    children.push(new Paragraph({ children: [new TextRun({ text: '\nRESUMO PROFISSIONAL', bold: true, size: 24 })] }));
-                    children.push(new Paragraph({ children: [new TextRun({ text: resumo, size: 20 })] }));
+    const htmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    color: #2c3e50;
+                    line-height: 1.6;
+                    margin: 20px;
+                    padding: 0;
                 }
-
-                const experiencias = document.querySelectorAll('[name="exp_cargo[]"]');
-                if (experiencias.length) {
-                    children.push(new Paragraph({ children: [new TextRun({ text: '\nEXPERIÊNCIA PROFISSIONAL', bold: true, size: 24 })] }));
-                    experiencias.forEach((exp, i) => {
-                        const cargo = exp.value;
-                        if (!cargo) return;
-                        const empresa = document.querySelectorAll('[name="exp_empresa[]"]')[i].value || '';
-                        const inicio = document.querySelectorAll('[name="exp_inicio[]"]')[i].value || '';
-                        const fim = document.querySelectorAll('[name="exp_fim[]"]')[i].value || '';
-                        const desc = document.querySelectorAll('[name="exp_desc[]"]')[i].value || '';
-
-                        children.push(new Paragraph({ children: [new TextRun({ text: cargo, bold: true, size: 22 })] }));
-                        children.push(new Paragraph({ children: [new TextRun({ text: `${empresa} | ${inicio} - ${fim}`, italics: true, size: 20 })] }));
-                        if (desc) children.push(new Paragraph({ children: [new TextRun({ text: desc, size: 20 })] }));
-                    });
+                .header {
+                    border-bottom: 4px solid ${corHex};
+                    padding-bottom: 15px;
+                    margin-bottom: 20px;
                 }
-
-                const formacoes = document.querySelectorAll('[name="form_curso[]"]');
-                if (formacoes.length) {
-                    children.push(new Paragraph({ children: [new TextRun({ text: '\nFORMAÇÃO ACADÊMICA', bold: true, size: 24 })] }));
-                    formacoes.forEach((form, i) => {
-                        const curso = form.value;
-                        if (!curso) return;
-                        const instituicao = document.querySelectorAll('[name="form_instituicao[]"]')[i].value || '';
-                        const inicio = document.querySelectorAll('[name="form_inicio[]"]')[i].value || '';
-                        const fim = document.querySelectorAll('[name="form_fim[]"]')[i].value || '';
-
-                        children.push(new Paragraph({ children: [new TextRun({ text: curso, bold: true, size: 22 })] }));
-                        children.push(new Paragraph({ children: [new TextRun({ text: `${instituicao} | ${inicio} - ${fim}`, italics: true, size: 20 })] }));
-                    });
+                h1 {
+                    color: ${corHex};
+                    font-size: 28pt;
+                    margin: 0 0 5px 0;
                 }
-
-                if (habilidades) {
-                    children.push(new Paragraph({ children: [new TextRun({ text: '\nHABILIDADES', bold: true, size: 24 })] }));
-                    children.push(new Paragraph({ children: [new TextRun({ text: habilidades, size: 20 })] }));
+                .subtitle {
+                    color: #7f8c8d;
+                    font-size: 14pt;
+                    margin: 0 0 10px 0;
+                    font-style: italic;
                 }
-
-                if (idiomas) {
-                    children.push(new Paragraph({ children: [new TextRun({ text: '\nIDIOMAS', bold: true, size: 24 })] }));
-                    children.push(new Paragraph({ children: [new TextRun({ text: idiomas, size: 20 })] }));
+                .contact {
+                    font-size: 10pt;
+                    color: #555;
                 }
+                .section-title {
+                    color: ${corHex};
+                    font-size: 14pt;
+                    font-weight: bold;
+                    margin: 20px 0 10px 0;
+                    padding-bottom: 5px;
+                    border-bottom: 2px solid ${corHex};
+                    text-transform: uppercase;
+                }
+                .skill-item {
+                    display: inline-block;
+                    background-color: #ecf0f1;
+                    color: #2c3e50;
+                    padding: 5px 10px;
+                    margin: 3px;
+                    border-radius: 10px;
+                    font-size: 10pt;
+                }
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <h1>${nome}</h1>
+                <div class="subtitle">${titulo}</div>
+                <p class="contact">${email} | ${telefone}${cidade ? ' | ' + cidade : ''}${linkedin ? ' | ' + linkedin : ''}</p>
+            </div>
 
-                doc.addSection({ children });
+            ${resumo ? `<h2 class="section-title">Resumo Profissional</h2><p>${resumo}</p>` : ''}
+            ${experienciasHTML ? `<h2 class="section-title">Experiência Profissional</h2>${experienciasHTML}` : ''}
+            ${formacoesHTML ? `<h2 class="section-title">Formação Acadêmica</h2>${formacoesHTML}` : ''}
+            ${habilidades ? `<h2 class="section-title">Habilidades</h2><div>${habilidades.split(',').map(h => `<span class="skill-item">${h.trim()}</span>`).join('')}</div>` : ''}
+            ${idiomas ? `<h2 class="section-title">Idiomas</h2><div>${idiomas.split(',').map(i => `<span class="skill-item">${i.trim()}</span>`).join('')}</div>` : ''}
+        </body>
+        </html>
+    `;
 
-                const packer = new Packer();
-                const blob = await packer.toBlob(doc);
-                saveAs(blob, 'curriculo.docx');
-                alert('✅ Currículo em Word (.docx) gerado com sucesso!');
-            } catch (err) {
-                console.warn('Erro ao gerar .docx com docx (usando fallback .doc):', err);
-
-                // Fallback para .doc (HTML)
-                const nome = document.getElementById('nome').value;
-                const titulo = document.getElementById('titulo').value;
-                const email = document.getElementById('email').value;
-                const telefone = document.getElementById('telefone').value;
-                const cidade = document.getElementById('cidade').value;
-                const linkedin = document.getElementById('linkedin').value;
-                const resumo = document.getElementById('resumo').value;
-                const habilidades = document.getElementById('habilidades').value;
-                const idiomas = document.getElementById('idiomas').value;
-
-                let experienciasHTML = '';
-                const experiencias = document.querySelectorAll('[name="exp_cargo[]"]');
-                experiencias.forEach((exp, i) => {
-                    const cargo = exp.value;
-                    if (!cargo) return;
-                    const empresa = document.querySelectorAll('[name="exp_empresa[]"]')[i].value;
-                    const inicio = document.querySelectorAll('[name="exp_inicio[]"]')[i].value;
-                    const fim = document.querySelectorAll('[name="exp_fim[]"]')[i].value;
-                    const desc = document.querySelectorAll('[name="exp_desc[]"]')[i].value;
-
-                    experienciasHTML += `\n<p><strong>${cargo}</strong></p>\n<p><em>${empresa} | ${inicio} - ${fim}</em></p>\n<p>${desc}</p>\n`;
-                });
-
-                let formacoesHTML = '';
-                const formacoes = document.querySelectorAll('[name="form_curso[]"]');
-                formacoes.forEach((form, i) => {
-                    const curso = form.value;
-                    if (!curso) return;
-                    const instituicao = document.querySelectorAll('[name="form_instituicao[]"]')[i].value;
-                    const inicio = document.querySelectorAll('[name="form_inicio[]"]')[i].value;
-                    const fim = document.querySelectorAll('[name="form_fim[]"]')[i].value;
-
-                    formacoesHTML += `\n<p><strong>${curso}</strong></p>\n<p><em>${instituicao} | ${inicio} - ${fim}</em></p>\n`;
-                });
-
-                const htmlContent = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:Arial,sans-serif;margin:40px}h1{color:#2c3e50;font-size:28px;margin-bottom:5px}h2{color:#3498db;font-size:14px;margin-top:20px;margin-bottom:10px;border-bottom:2px solid #3498db;padding-bottom:5px}p{font-size:12px;line-height:1.6;margin:5px 0}strong{color:#2c3e50}em{color:#666}</style></head><body><h1>' + nome + '</h1><div class="subtitle">' + titulo + '</div><div class="contact">' + email + ' • ' + telefone + (cidade ? ' • ' + cidade : '') + (linkedin ? ' • ' + linkedin : '') + '</div>'
-                    + (resumo ? '<h2>RESUMO PROFISSIONAL</h2><p>' + resumo + '</p>' : '')
-                    + (experienciasHTML ? '<h2>EXPERIÊNCIA PROFISSIONAL</h2>' + experienciasHTML : '')
-                    + (formacoesHTML ? '<h2>FORMAÇÃO ACADÊMICA</h2>' + formacoesHTML : '')
-                    + (habilidades ? '<h2>HABILIDADES</h2><p>' + habilidades + '</p>' : '')
-                    + (idiomas ? '<h2>IDIOMAS</h2><p>' + idiomas + '</p>' : '')
-                    + '</body></html>';
-
-                const blob = new Blob([htmlContent], { type: 'application/msword' });
-                saveAs(blob, 'curriculo.doc');
-                alert('✅ Currículo em Word gerado (fallback .doc).');
-            }
-        }
-
+    const blob = new Blob(['\ufeff', htmlContent], { 
+        type: 'application/msword' 
+    });
+    
+    // Para mobile: usar URL mais compatível
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'curriculo.doc';
+    link.style.display = 'none';
+    
+    document.body.appendChild(link);
+    link.click();
+    
+    // Cleanup após delay para mobile
+    setTimeout(() => {
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }, 100);
+}
                 // Garante que o código só executa depois que a página carrega
         document.addEventListener('DOMContentLoaded', function() {
             addExperiencia();
@@ -841,4 +856,5 @@ let expCount = 0;
                 e.preventDefault();
                 generatePDF();
             });
+
         });
