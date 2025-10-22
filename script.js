@@ -127,7 +127,7 @@ let expCount = 0;
             sideY += (tituloLines.length * 6) + 10;
 
             // Contatos na barra lateral
-            doc.setFontSize(9);
+            doc.setFontSize(11);
             doc.setFont(undefined, 'bold');
             doc.text('CONTATO', 10, sideY);
             sideY += 6;
@@ -244,7 +244,7 @@ let expCount = 0;
                     doc.text(cargo, leftMargin, y);
                     y += 5;
 
-                    doc.setFontSize(9);
+                    doc.setFontSize(11);
                     doc.setFont(undefined, 'italic');
                     doc.setTextColor(100, 100, 100);
                     doc.text(`${empresa} | ${inicio} - ${fim}`, leftMargin, y);
@@ -253,7 +253,7 @@ let expCount = 0;
 
                     if (desc) {
                         doc.setFont(undefined, 'normal');
-                        doc.setFontSize(9);
+                        doc.setFontSize(11);
                         const descLines = doc.splitTextToSize(desc, contentWidth);
                         doc.text(descLines, leftMargin, y);
                         y += descLines.length * 4.5;
@@ -293,7 +293,7 @@ let expCount = 0;
                     doc.text(curso, leftMargin, y);
                     y += 5;
 
-                    doc.setFontSize(9);
+                    doc.setFontSize(11);
                     doc.setFont(undefined, 'italic');
                     doc.setTextColor(100, 100, 100);
                     doc.text(`${instituicao} | ${inicio} - ${fim}`, leftMargin, y);
@@ -318,7 +318,7 @@ let expCount = 0;
             doc.text(document.getElementById('nome').value, 105, y, { align: 'center' });
             y += 8;
 
-            doc.setFontSize(12);
+            doc.setFontSize(11);
             doc.setFont(undefined, 'normal');
             doc.setTextColor(r, g, b);
             doc.text(document.getElementById('titulo').value, 105, y, { align: 'center' });
@@ -326,7 +326,7 @@ let expCount = 0;
             y += 10;
 
             // Informações de contato
-            doc.setFontSize(9);
+            doc.setFontSize(11);
             const contactLine = `${document.getElementById('email').value} • ${document.getElementById('telefone').value}`;
             doc.text(contactLine, 105, y, { align: 'center' });
             y += 5;
@@ -396,14 +396,14 @@ let expCount = 0;
                     doc.text(periodo, 190, y, { align: 'right' });
                     y += 5;
 
-                    doc.setFontSize(9);
+                    doc.setFontSize(11);
                     doc.setFont(undefined, 'italic');
                     doc.text(empresa, margin, y);
                     y += 6;
 
                     if (desc) {
                         doc.setFont(undefined, 'normal');
-                        doc.setFontSize(9);
+                        doc.setFontSize(11);
                         const descLines = doc.splitTextToSize(desc, 170);
                         doc.text(descLines, margin, y);
                         y += descLines.length * 4.5 + 5;
@@ -444,7 +444,7 @@ let expCount = 0;
                     doc.text(periodo, 190, y, { align: 'right' });
                     y += 5;
 
-                    doc.setFontSize(9);
+                    doc.setFontSize(11);
                     doc.setFont(undefined, 'italic');
                     doc.text(instituicao, margin, y);
                     y += 7;
@@ -467,7 +467,7 @@ let expCount = 0;
                 doc.setTextColor(0, 0, 0);
                 y += 6;
 
-                doc.setFontSize(9);
+                doc.setFontSize(11);
                 doc.setFont(undefined, 'normal');
                 const habLines = doc.splitTextToSize(habilidades, 170);
                 doc.text(habLines, margin, y);
@@ -489,7 +489,7 @@ let expCount = 0;
                 doc.setTextColor(0, 0, 0);
                 y += 6;
 
-                doc.setFontSize(9);
+                doc.setFontSize(11);
                 doc.setFont(undefined, 'normal');
                 const idiomaLines = doc.splitTextToSize(idiomas, 170);
                 doc.text(idiomaLines, margin, y);
@@ -520,7 +520,7 @@ let expCount = 0;
             y += 15;
 
             // Contatos em linha
-            doc.setFontSize(9);
+            doc.setFontSize(11);
             const email = document.getElementById('email').value;
             const telefone = document.getElementById('telefone').value;
             const cidade = document.getElementById('cidade').value;
@@ -584,7 +584,7 @@ let expCount = 0;
                     y += 6;
 
                     if (desc) {
-                        doc.setFontSize(9);
+                        doc.setFontSize(11);
                         doc.setFont(undefined, 'normal');
                         const descLines = doc.splitTextToSize(desc, 160);
                         doc.text(descLines, margin, y);
@@ -664,7 +664,7 @@ let expCount = 0;
                     doc.line(margin, y, 95, y);
                     y += 7;
 
-                    doc.setFontSize(9);
+                    doc.setFontSize(11);
                     doc.setFont(undefined, 'normal');
                     const habArray = habilidades.split(',').map(h => h.trim());
                     habArray.forEach(hab => {
@@ -679,20 +679,20 @@ let expCount = 0;
                     y = startY;
                     doc.setFontSize(14);
                     doc.setFont(undefined, 'bold');
-                    doc.text('Idiomas', 110, y);
+                    doc.text('Idiomas', 120, y);
                     y += 8;
 
                     doc.setDrawColor(r, g, b);
                     doc.setLineWidth(0.3);
-                    doc.line(110, y, 185, y);
+                    doc.line(120, y, 185, y);
                     y += 7;
 
-                    doc.setFontSize(9);
+                    doc.setFontSize(11);
                     doc.setFont(undefined, 'normal');
                     const idiomaArray = idiomas.split(',').map(i => i.trim());
                     idiomaArray.forEach(idioma => {
                         if (y > 280) return;
-                        doc.text('• ' + idioma, 110, y);
+                        doc.text('• ' + idioma, 120, y);
                         y += 5;
                     });
                 }
@@ -733,8 +733,8 @@ let expCount = 0;
         experienciasHTML += `
             <div style="margin-bottom: 15px;">
                 <p style="margin: 0; font-size: 14pt; font-weight: bold; color: #2c3e50;">${cargo}</p>
-                <p style="margin: 0; font-size: 11pt; font-style: italic; color: #7f8c8d;">${empresa} | ${inicio} - ${fim}</p>
-                ${desc ? `<p style="margin: 5px 0 0 0; font-size: 11pt; line-height: 1.6;">${desc.replace(/\n/g, '<br>')}</p>` : ''}
+                <p style="margin: 0; font-size: 12pt; font-style: italic; color: #7f8c8d;">${empresa} | ${inicio} - ${fim}</p>
+                ${desc ? `<p style="margin: 5px 0 0 0; font-size: 12pt; line-height: 1.6;">${desc.replace(/\n/g, '<br>')}</p>` : ''}
             </div>
         `;
     });
@@ -752,7 +752,7 @@ let expCount = 0;
         formacoesHTML += `
             <div style="margin-bottom: 15px;">
                 <p style="margin: 0; font-size: 14pt; font-weight: bold; color: #2c3e50;">${curso}</p>
-                <p style="margin: 0; font-size: 11pt; font-style: italic; color: #7f8c8d;">${instituicao} | ${inicio} - ${fim}</p>
+                <p style="margin: 0; font-size: 12pt; font-style: italic; color: #7f8c8d;">${instituicao} | ${inicio} - ${fim}</p>
             </div>
         `;
     });
@@ -764,13 +764,15 @@ let expCount = 0;
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <style>
-                body {
-                    font-family: Arial, sans-serif;
-                    color: #2c3e50;
-                    line-height: 1.6;
-                    margin: 20px;
-                    padding: 0;
-                }
+                @page {
+        size: A4;
+        margin: 2cm 2cm 2cm 2cm;
+    }
+    body {
+        font-family: Arial, sans-serif;
+        color: #2c3e50;
+        line-height: 1.6;
+    }
                 .header {
                     border-bottom: 4px solid ${corHex};
                     padding-bottom: 15px;
